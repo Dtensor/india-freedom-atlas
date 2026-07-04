@@ -1,0 +1,427 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>India Freedom Struggle Atlas · CDS Modern History</title>
+<style>
+:root{
+  --paper:#F6F8F7; --sea:#E3EDF0; --land:#FDFEFC; --ink:#1C2733; --mut:#5C6B7A;
+  --line:#D7E0E4; --card:#FFFFFF;
+  --ses:#2F4B9E; --war:#B3372F; --gnd:#2E7D4F; --rev:#C05F1E; --ref:#0F7E8A; --act:#5B6B85; --end:#7A3B78;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;background:var(--paper);color:var(--ink);overflow:hidden}
+#app{display:grid;grid-template-rows:auto 1fr auto;height:100vh}
+/* ---------- header ---------- */
+header{display:flex;align-items:baseline;gap:18px;padding:10px 18px 8px;border-bottom:1px solid var(--line);background:var(--card)}
+header h1{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:21px;font-weight:600;letter-spacing:.2px}
+header h1 em{font-style:normal;color:var(--ses)}
+.sub{font-size:12px;color:var(--mut)}
+#yearBig{margin-left:auto;font-family:"SF Mono",Menlo,monospace;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--war)}
+#eraPill{font-size:11px;letter-spacing:.6px;text-transform:uppercase;background:var(--ink);color:#fff;border-radius:999px;padding:4px 12px;align-self:center}
+/* ---------- main ---------- */
+main{display:grid;grid-template-columns:230px 1fr 332px;min-height:0}
+.rail{border-right:1px solid var(--line);background:var(--card);overflow-y:auto;padding:12px}
+.rail h3,.story h3{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);margin:14px 0 6px}
+.rail h3:first-child{margin-top:0}
+.era{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 9px;margin-bottom:6px;cursor:pointer;font:inherit}
+.era b{display:block;font-size:12.5px}
+.era span{font-size:11px;color:var(--mut)}
+.era.on{border-color:var(--ink);background:#F0F4F3;box-shadow:inset 3px 0 0 var(--ink)}
+.lay{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:4px 2px;cursor:pointer;user-select:none}
+.lay input{accent-color:var(--ink)}
+.dot{width:11px;height:11px;border-radius:50%;flex:none}
+.dot.d-war{border-radius:2px;transform:rotate(45deg)}
+.dot.d-rev{clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0}
+.hint{font-size:11px;color:var(--mut);line-height:1.5;margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.tog{display:flex;align-items:center;gap:8px;font-size:12.5px;margin-top:10px;cursor:pointer;font-weight:600}
+/* ---------- map ---------- */
+#mapwrap{position:relative;min-width:0;background:var(--sea)}
+svg{width:100%;height:100%;display:block;cursor:grab}
+svg:active{cursor:grabbing}
+.wm{font-family:"Iowan Old Style",Palatino,Georgia,serif;fill:#9FB4BC;opacity:.5;text-anchor:middle}
+.citylab{font-size:10px;fill:#8A99A6;text-anchor:middle;letter-spacing:.5px}
+.pinlab{font-size:10.5px;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:3px;text-anchor:middle;pointer-events:none}
+.pin{cursor:pointer;stroke:#fff;stroke-width:1.4}
+.pin.future{opacity:.10}
+.pin.sel{stroke:var(--ink);stroke-width:2.4}
+@keyframes pulse{0%{stroke-width:1.4}50%{stroke-width:5;stroke-opacity:.35}100%{stroke-width:1.4}}
+.pin.now{animation:pulse 1.6s infinite}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:5px 9px;border-radius:6px;opacity:0;transition:opacity .12s;max-width:240px;z-index:5}
+#tip b{color:#FFD9A8}
+.zctl{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:4}
+.zctl button{width:32px;height:32px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:17px;cursor:pointer;color:var(--ink)}
+#note{position:absolute;left:12px;bottom:10px;font-size:10px;color:#7C8C97;max-width:330px;line-height:1.45;background:rgba(255,255,255,.82);padding:6px 8px;border-radius:6px}
+/* ---------- story ---------- */
+.story{border-left:1px solid var(--line);background:var(--card);overflow-y:auto;padding:14px 16px}
+.eyebrow{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700}
+.story h2{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:19px;line-height:1.25;margin:4px 0 2px;text-wrap:balance}
+.place{font-size:12px;color:var(--mut);margin-bottom:10px}
+.caps{background:#F3F6F5;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.caps b{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
+.caps ul{margin:6px 0 0 16px}
+.caps li{font-size:12.8px;line-height:1.5;margin-bottom:5px}
+.why{font-size:12.5px;line-height:1.55;color:#33424F}
+.mnem{margin-top:10px;background:#FFF6E8;border:1px solid #F0DDBB;border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.5}
+.mnem b{color:#9A6B14;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:3px}
+.wl{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--ses);font-weight:600;text-decoration:none}
+.wl:hover{text-decoration:underline}
+table.firsts{width:100%;border-collapse:collapse;font-size:11.8px;margin-top:6px}
+table.firsts td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.firsts td:first-child{color:var(--mut);white-space:nowrap}
+table.firsts td:last-child{font-variant-numeric:tabular-nums}
+#reveal{margin-top:12px;border:none;background:var(--ink);color:#fff;font:inherit;font-size:13px;padding:8px 16px;border-radius:8px;cursor:pointer}
+/* ---------- timeline ---------- */
+footer{border-top:1px solid var(--line);background:var(--card);padding:8px 18px 12px}
+#tlrow{display:flex;align-items:center;gap:12px}
+#play{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:15px;cursor:pointer;flex:none;color:var(--ink)}
+#tlbox{position:relative;flex:1;height:38px}
+#bands{position:absolute;inset:14px 0 10px;border-radius:6px;overflow:hidden;display:flex}
+#bands div{height:100%}
+#yr{position:absolute;inset:0;width:100%;-webkit-appearance:none;appearance:none;background:transparent;margin:0}
+#yr::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:34px;border-radius:5px;background:var(--ink);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:ew-resize}
+#ticks{position:absolute;inset:auto 0 -3px;height:12px;font-size:9.5px;color:var(--mut);font-family:"SF Mono",Menlo,monospace}
+#ticks span{position:absolute;transform:translateX(-50%)}
+@media (max-width:980px){
+  main{grid-template-columns:1fr}
+  .rail{display:none}
+  .story{position:absolute;right:0;top:0;bottom:0;width:min(85vw,330px);z-index:6;box-shadow:-6px 0 18px rgba(0,0,0,.12)}
+}
+@media (prefers-reduced-motion:reduce){.pin.now{animation:none;stroke-width:3}}
+</style>
+<div id="app">
+<header>
+  <h1>India <em>Freedom Struggle</em> Atlas</h1>
+  <div class="sub">CDS Modern History · 1757–1947 · every point of the syllabus, on the map</div>
+  <div id="eraPill">Endgame &amp; Freedom</div>
+  <div id="yearBig">1947</div>
+</header>
+<main>
+  <div class="rail">
+    <h3>Chapters — click to travel</h3>
+    <div id="eras"></div>
+    <h3>Layers</h3>
+    <div id="lays"></div>
+    <label class="tog"><input type="checkbox" id="recall"> Recall mode (quiz me)</label>
+    <label class="tog"><input type="checkbox" id="caravanT" checked> Congress caravan</label>
+    <div class="hint">Drag the timeline to replay history. Pins light up as their year arrives; shapes code the theme (● events, ◆ battles &amp; repression, ▲ revolutionaries). The blue dot forever tours the 28 Congress sessions in order — watch it to memorise the sequence.</div>
+  </div>
+  <div id="mapwrap">
+    <svg id="svg" viewBox="0 0 880 1000" role="img" aria-label="Map of undivided India with modern-history events"></svg>
+    <div class="zctl"><button id="zi">+</button><button id="zo">−</button><button id="zr" title="reset">⌂</button></div>
+    <div id="tip"></div>
+    <div id="note">Schematic study map on an undivided-India base — positions true to geography, boundaries approximate, not to scale. Dates follow the standard NCERT/Spectrum canon; always cross-verify before the exam. Not affiliated with any board.</div>
+  </div>
+  <div class="story" id="story"></div>
+</main>
+<footer>
+  <div id="tlrow">
+    <button id="play" title="play history">▶</button>
+    <div id="tlbox">
+      <div id="bands"></div>
+      <input type="range" id="yr" min="1757" max="1947" value="1947" step="1">
+      <div id="ticks"></div>
+    </div>
+  </div>
+</footer>
+</div>
+<script>
+'use strict';
+/* ================= geography ================= */
+const LON0=66.0,LON1=98.5,LAT0=6.0,LAT1=37.0,W=880,H=1000,PAD=26;
+const X=lo=>PAD+(lo-LON0)/(LON1-LON0)*(W-2*PAD);
+const Y=la=>PAD+(LAT1-la)/(LAT1-LAT0)*(H-2*PAD);
+/* simplified outline of India (lon,lat), clockwise from Kutch */
+const OUTLINE=[[68.2,23.7],[69.5,24.3],[71.0,24.4],[70.8,25.7],[70.0,26.6],[69.6,27.2],[70.5,28.0],[71.9,28.2],[73.0,29.6],[74.0,30.9],[74.6,31.9],[75.3,32.4],[74.3,33.1],[73.9,34.5],[74.6,35.5],[76.5,35.8],[77.8,35.5],[78.9,34.3],[79.1,32.5],[78.4,32.2],[78.8,31.3],[80.0,30.8],[80.9,30.2],[80.1,28.9],[81.5,28.1],[83.0,27.5],[84.6,27.3],[86.0,26.7],[87.0,26.4],[88.0,26.5],[88.1,27.9],[88.8,28.05],[88.9,27.1],[89.6,26.85],[92.1,26.85],[92.05,27.5],[93.5,28.7],[95.5,29.3],[96.5,29.45],[97.4,28.2],[97.0,27.7],[96.2,27.3],[95.2,26.7],[95.1,25.9],[94.6,25.2],[94.3,24.3],[93.4,24.0],[93.35,23.0],[92.7,22.15],[92.35,23.7],[91.6,23.05],[91.2,23.55],[91.9,24.2],[92.4,25.0],[91.0,25.15],[90.0,25.2],[89.0,25.3],[88.45,26.0],[88.1,25.2],[88.6,24.3],[88.0,23.5],[88.9,22.5],[88.2,21.65],[87.0,21.35],[86.5,20.2],[85.0,19.5],[84.0,18.3],[82.3,17.0],[80.3,15.9],[80.2,13.5],[80.34,13.05],[79.85,11.9],[79.85,10.3],[79.3,9.3],[78.1,8.9],[77.5,8.08],[76.6,8.9],[76.2,10.0],[75.8,11.4],[75.4,12.0],[74.8,13.0],[74.7,14.8],[73.8,15.5],[73.4,16.4],[72.9,18.9],[72.8,20.4],[72.85,21.1],[72.6,22.25],[72.2,21.6],[71.5,20.9],[70.5,20.72],[69.5,21.5],[69.0,22.2],[70.25,22.9],[69.7,23.0],[68.6,23.2]];
+/* light washes for undivided-India regions (west + east) */
+const WASH_W=[[66.6,24.6],[67.5,23.85],[68.2,23.7],[69.5,24.3],[71.0,24.4],[70.8,25.7],[70.0,26.6],[69.6,27.2],[70.5,28.0],[71.9,28.2],[73.0,29.6],[74.0,30.9],[74.6,31.9],[75.3,32.4],[74.3,33.1],[73.9,34.5],[72.5,35.5],[71.4,34.6],[70.0,33.5],[69.5,31.5],[68.5,29.5],[66.9,28.4],[66.4,25.4]];
+const WASH_E=[[88.9,22.5],[89.4,21.85],[90.5,22.0],[91.4,22.3],[92.0,21.3],[92.6,21.9],[92.7,22.15],[92.35,23.7],[91.6,23.05],[91.2,23.55],[91.9,24.2],[92.4,25.0],[91.0,25.15],[90.0,25.2],[89.0,25.3],[88.45,26.0],[88.1,25.2],[88.6,24.3],[88.0,23.5]];
+const GANGA=[[78.15,29.95],[78.5,29.3],[79.5,28.4],[80.3,27.6],[80.95,26.8],[81.85,25.45],[83.0,25.32],[84.4,25.6],[85.15,25.6],[86.5,25.3],[87.5,24.8],[88.15,24.4],[88.35,23.2],[88.3,22.2]];
+const YAMUNA=[[77.2,28.65],[77.6,27.9],[78.02,27.18],[79.0,26.4],[80.3,25.9],[81.85,25.45]];
+const DANDI=[[72.58,23.06],[72.72,22.65],[72.93,22.3],[72.9,21.9],[72.85,21.5],[72.9,21.15],[72.95,20.95],[72.79,20.89]];
+const ANDAMAN=[[92.75,11.67],[92.72,12.4],[92.9,13.1]];
+const CITIES=[["DELHI",77.21,28.64],["BOMBAY",72.83,18.94],["CALCUTTA",88.36,22.57],["MADRAS",80.27,13.08],["LAHORE",74.34,31.55],["KARACHI",67.01,24.86],["DACCA",90.41,23.72]];
+/* ================= eras ================= */
+const ERAS=[
+ {a:1757,b:1857,n:"Company Raj",d:"Conquest & consolidation",c:"#C9B79A"},
+ {a:1857,b:1885,n:"Revolt & Reawakening",d:"1857 + social reform",c:"#D9A79E"},
+ {a:1885,b:1905,n:"Moderate Era",d:"Petitions, early Congress",c:"#A9BBD9"},
+ {a:1905,b:1919,n:"Swadeshi & Extremists",d:"Partition to Jallianwala",c:"#E4C08A"},
+ {a:1919,b:1935,n:"Gandhian Era",d:"NCM · CDM · pacts",c:"#A8CCAF"},
+ {a:1935,b:1947,n:"Endgame & Freedom",d:"Provinces to Partition",c:"#CBA9C9"}];
+/* ================= categories ================= */
+const CATS={
+ ses:{n:"Congress sessions",col:"var(--ses)",hex:"#2F4B9E",sh:"c"},
+ war:{n:"Battles, revolts & repression",col:"var(--war)",hex:"#B3372F",sh:"d"},
+ gnd:{n:"Gandhian movements",col:"var(--gnd)",hex:"#2E7D4F",sh:"c"},
+ rev:{n:"Revolutionary actions",col:"var(--rev)",hex:"#C05F1E",sh:"t"},
+ ref:{n:"Reform & awakening",col:"var(--ref)",hex:"#0F7E8A",sh:"c"},
+ act:{n:"Raj policy & acts",col:"var(--act)",hex:"#5B6B85",sh:"s"},
+ end:{n:"Endgame & partition",col:"var(--end)",hex:"#7A3B78",sh:"c"}};
+/* ================= events =================
+ y year · n name · la/lo · c cat · p place · f capsule facts · w why-CDS-asks · m mnemonic · L wiki slug */
+const EV=[
+/* --- Company Raj --- */
+{y:1757,n:"Battle of Plassey",la:23.80,lo:88.25,c:"war",p:"Palashi, Bengal",f:["Clive defeats Siraj-ud-Daulah, 23 June 1757","Won by treachery — Mir Jafar bought off","Bengal becomes the bridgehead of British power"],w:"Start date of modern Indian history in most syllabi; 'battle won by betrayal, not arms' is a favourite phrase.",m:"Plassey 1757 → 'Betrayal on the mango grove'. 7-5-7 is easy to chant.",L:"Battle_of_Plassey"},
+{y:1761,n:"Third Battle of Panipat",la:29.39,lo:76.97,c:"war",p:"Panipat, Haryana",f:["Ahmad Shah Abdali crushes the Marathas, 14 Jan 1761","Neither Afghans nor Marathas can fill the vacuum","Clears the field for the East India Company"],w:"Asked as 'why could the British expand?' — the power-vacuum argument.",L:"Third_Battle_of_Panipat"},
+{y:1764,n:"Battle of Buxar",la:25.56,lo:83.98,c:"war",p:"Buxar, Bihar",f:["Munro defeats Mir Qasim + Shuja-ud-Daula + Shah Alam II combined","Treaty of Allahabad 1765 → Diwani of Bengal, Bihar, Orissa","More decisive than Plassey — won in open battle"],w:"Plassey vs Buxar comparison is a classic: Plassey = intrigue, Buxar = real military decision.",m:"BUXAR = 'Bengal Under X-ray After Revenue' — Diwani follows.",L:"Battle_of_Buxar"},
+{y:1799,n:"Fall of Tipu Sultan",la:12.42,lo:76.70,c:"war",p:"Srirangapatna, Mysore",f:["4th Anglo-Mysore War — Tipu dies defending his capital, 4 May 1799","Wellesley's era of Subsidiary Alliance (Hyderabad first, 1798)","Mysore restored to Wodeyars under British thumb"],w:"Subsidiary Alliance mechanics + 'Tiger of Mysore' identity questions.",L:"Siege_of_Seringapatam_(1799)"},
+{y:1806,n:"Vellore Mutiny",la:12.92,lo:79.13,c:"war",p:"Vellore, Madras Presidency",f:["Sepoys revolt over new dress code touching caste/religion","Sons of Tipu present in the fort","A dress-rehearsal for 1857, half a century early"],w:"'First major sepoy mutiny' trap question — Vellore 1806, not 1857.",L:"Vellore_mutiny"},
+{y:1818,n:"Marathas Extinguished",la:18.52,lo:73.86,c:"war",p:"Poona (Pune)",f:["3rd Anglo-Maratha War 1817–18; Peshwa Baji Rao II surrenders","Peshwaship abolished — pensioned to Bithur (his heir: Nana Saheb!)","Company now paramount power in India"],w:"Links 1818 to 1857: Nana Saheb's denied pension is a revolt cause.",L:"Third_Anglo-Maratha_War"},
+{y:1849,n:"Annexation of Punjab",la:31.55,lo:74.34,c:"war",p:"Lahore, Punjab",f:["2nd Anglo-Sikh War ends; Dalhousie annexes Punjab, March 1849","Boy-king Duleep Singh deposed; Koh-i-noor taken","Dalhousie also runs Doctrine of Lapse: Satara 1848, Jhansi 1853, Nagpur 1854 — and annexes Awadh 1856 for 'misgovernment'"],w:"Doctrine of Lapse list (Satara–Jaitpur–Sambalpur–Jhansi–Nagpur) is standard MCQ fodder.",m:"Lapse order: 'SJS-JN' — Satara, Jaitpur, Sambalpur, Jhansi, Nagpur.",L:"Second_Anglo-Sikh_War"},
+{y:1855,n:"Santhal Rebellion (Hul)",la:24.6,lo:87.3,c:"war",p:"Rajmahal Hills",f:["Sidhu & Kanhu Murmu lead Santhals against moneylenders & the state","Brutal suppression; Santhal Parganas created","Biggest tribal uprising before 1857"],w:"Tribal-revolt matching questions: Santhal 1855, Munda (Birsa) 1899–1900, Kol 1831.",L:"Santhal_rebellion"},
+/* --- 1857 --- */
+{y:1857,n:"Mangal Pandey Fires",la:22.76,lo:88.37,c:"war",p:"Barrackpore, Bengal",f:["29 March 1857 — Pandey attacks officers over greased cartridges","34th Native Infantry disbanded","The spark before the blaze"],w:"Sequence question: Barrackpore (Mar) → Meerut (May) → Delhi.",L:"Mangal_Pandey"},
+{y:1857,n:"Meerut Rising — Revolt Begins",la:28.98,lo:77.71,c:"war",p:"Meerut, N.W. Provinces",f:["10 May 1857 — sepoys break jail, kill officers, march to Delhi","Enfield cartridge the trigger; annexations, taluqdar anger, fear for faith the fuel","Proclaim Bahadur Shah Zafar emperor next morning"],w:"'Where and when did the Revolt begin' — Meerut, 10 May 1857 — is near-guaranteed.",m:"'Mangal in March, Meerut in May.'",L:"Indian_Rebellion_of_1857"},
+{y:1857,n:"Delhi — Bahadur Shah Zafar",la:28.66,lo:77.23,c:"war",p:"Delhi",f:["Last Mughal proclaimed symbolic head of the Revolt","Real command: Bakht Khan (from Bareilly)","Recaptured Sept 1857 by John Nicholson; Zafar exiled to Rangoon"],w:"Leader-place matching: Delhi–Zafar/Bakht Khan is the anchor pair.",L:"Bahadur_Shah_Zafar"},
+{y:1857,n:"Kanpur — Nana Saheb",la:26.45,lo:80.33,c:"war",p:"Cawnpore",f:["Nana Saheb (adopted son of last Peshwa) leads; Tantia Tope his general","Satichaura Ghat & Bibighar massacres → savage British reprisals","Tantia Tope fights on till 1859 — last man standing"],w:"Nana Saheb–Kanpur, Tantia Tope's guerrilla end-game: both asked repeatedly.",L:"Nana_Saheb_Peshwa_II"},
+{y:1857,n:"Lucknow — Begum Hazrat Mahal",la:26.85,lo:80.95,c:"war",p:"Lucknow, Awadh",f:["Begum declares son Birjis Qadr Nawab; Residency besieged","Henry Lawrence dies in the siege","Awadh's annexation (1856) made it the Revolt's heartland"],w:"Woman-leader matching: Lucknow–Hazrat Mahal vs Jhansi–Lakshmibai.",L:"Begum_Hazrat_Mahal"},
+{y:1857,n:"Jhansi — Rani Lakshmibai",la:25.45,lo:78.57,c:"war",p:"Jhansi, Bundelkhand",f:["Lapse victim (1853) turns warrior queen","Dies fighting at Kotah-ki-Serai, Gwalior, June 1858","Hugh Rose: 'the best and bravest military leader of the rebels'"],w:"Died at Gwalior, not Jhansi — the trap CDS loves.",m:"'Jhansi ki Rani, Gwalior mein kahani.'",L:"Rani_of_Jhansi"},
+{y:1857,n:"Arrah — Kunwar Singh",la:25.55,lo:84.66,c:"war",p:"Jagdishpur, Bihar",f:["80-year-old zamindar of Jagdishpur leads Bihar","Wounded crossing the Ganga, cuts off his own arm","Dies April 1858, undefeated at home"],w:"Bihar's face of 1857; 'oldest leader of the Revolt'.",L:"Kunwar_Singh"},
+/* --- Reform & awakening --- */
+{y:1828,n:"Brahmo Samaj Founded",la:22.57,lo:88.36,c:"ref",p:"Calcutta",f:["Raja Rammohan Roy — reason, monotheism, anti-idolatry","His campaign → Bentinck abolishes Sati, Reg. XVII of 1829","Later: Debendranath Tagore (Tattvabodhini), Keshab Chandra Sen splits"],w:"'Father of Indian Renaissance' + Sati-1829 pairing is exam bedrock.",m:"'Roy(28) reasons, Bentinck(29) bans.'",L:"Brahmo_Samaj"},
+{y:1856,n:"Widow Remarriage Act",la:22.60,lo:88.30,c:"ref",p:"Calcutta",f:["Ishwar Chandra Vidyasagar's crusade becomes law (Act XV, 1856)","Wood's Despatch 1854 ('Magna Carta of English education') just before","Universities of Calcutta, Bombay, Madras follow in 1857"],w:"Reformer–cause matching: Vidyasagar = widow remarriage + Bengali primers.",L:"Hindu_Widows%27_Remarriage_Act,_1856"},
+{y:1873,n:"Satyashodhak Samaj",la:18.50,lo:73.80,c:"ref",p:"Poona",f:["Jyotiba Phule's 'truth-seekers' — anti-caste, anti-priestcraft","Gulamgiri (1873) dedicated to American abolitionists","Savitribai Phule pioneers girls' schooling (1848)"],w:"Non-Brahmin movement questions anchor here before Periyar.",L:"Satyashodhak_Samaj"},
+{y:1875,n:"Arya Samaj Founded",la:18.96,lo:72.82,c:"ref",p:"Bombay",f:["Swami Dayananda Saraswati — 'Back to the Vedas'","Satyarth Prakash; Shuddhi movement; DAV schools (1886, Lahore)","Strongest in Punjab & U.P."],w:"Founded in BOMBAY 1875 (not Lahore) — classic trap.",m:"'Arya in Bombay, army in Punjab.'",L:"Arya_Samaj"},
+{y:1875,n:"Aligarh Movement",la:27.90,lo:78.08,c:"ref",p:"Aligarh, U.P.",f:["Sir Syed Ahmed Khan founds MAO College, 1875 (AMU in 1920)","Modern education for Muslims; loyalty to the Raj as strategy","Kept Muslims away from early Congress"],w:"Aligarh's stance towards Congress is a recurring analytical MCQ.",L:"Aligarh_Movement"},
+{y:1882,n:"Theosophical Society at Adyar",la:13.00,lo:80.26,c:"ref",p:"Adyar, Madras",f:["Blavatsky & Olcott shift world HQ to Madras, 1882","Annie Besant joins 1893 — later Home Rule & Congress president","Revived pride in Hindu-Buddhist thought"],w:"Links Besant's arc: Theosophy → Home Rule (1916) → Congress president (1917).",L:"Theosophical_Society_Adyar"},
+{y:1893,n:"Vivekananda & the Mission",la:22.63,lo:88.36,c:"ref",p:"Belur, Bengal",f:["Chicago address, 11 Sept 1893, electrifies the West","Ramakrishna Mission founded 1897 at Belur Math","'Service to man is service to God' — social action + Vedanta"],w:"Date pairing 1893 (Chicago) / 1897 (Mission) appears constantly.",m:"'93 he spoke, '97 he built.",L:"Ramakrishna_Mission"},
+{y:1903,n:"Sree Narayana Guru — SNDP",la:8.70,lo:76.80,c:"ref",p:"Travancore, Kerala",f:["SNDP Yogam 1903 — dignity for Ezhavas","'One caste, one religion, one God for man'","Feeds later temple-entry struggles (Vaikom 1924)"],w:"South-Indian reform is the under-prepared zone examiners exploit.",L:"Narayana_Guru"},
+/* --- Congress sessions --- */
+{y:1885,n:"1st Session — Bombay",la:18.94,lo:72.83,c:"ses",p:"Gokuldas Tejpal Sanskrit College",f:["28 Dec 1885 · President: W.C. Bonnerjee · 72 delegates","Founded with A.O. Hume ('Father of INC'); Viceroy Dufferin's era","Venue shifted from Poona due to plague"],w:"72 delegates, Bonnerjee, Hume, Dufferin — four facts, endlessly recombined.",m:"First four sessions: B-C-M-A → 'Bring Congress My Allahabad'.",L:"1st_session_of_the_Indian_National_Congress"},
+{y:1886,n:"2nd Session — Calcutta",la:22.57,lo:88.36,c:"ses",p:"Calcutta",f:["President: Dadabhai Naoroji (1st of his 3 terms)","Merges with National Conference of Surendranath Banerjea","436 delegates — the idea has caught"],w:"Naoroji's THREE presidencies (1886, 1893, 1906) is a counting trap.",L:"Indian_National_Congress"},
+{y:1887,n:"3rd Session — Madras",la:13.08,lo:80.27,c:"ses",p:"Madras",f:["President: Badruddin Tyabji — FIRST Muslim president","Appeal to Muslims to join the national platform"],w:"'First Muslim president?' — Tyabji, 1887, Madras.",L:"Badruddin_Tyabji"},
+{y:1888,n:"4th Session — Allahabad",la:25.44,lo:81.85,c:"ses",p:"Allahabad",f:["President: George Yule — FIRST English president","Held despite official frowns; Syed Ahmed Khan opposes Congress"],w:"'First English president?' — Yule, 1888.",L:"George_Yule_(businessman)"},
+{y:1896,n:"Calcutta 1896 — Vande Mataram",la:22.57,lo:88.36,c:"ses",p:"Calcutta",f:["President: Rahimtullah Sayani","VANDE MATARAM (Bankim's hymn) sung for the first time — by Tagore"],w:"Song-firsts: Vande Mataram 1896 vs Jana Gana Mana 1911. Never confuse.",m:"'V before J' — Vande (1896) before Jana Gana (1911).",L:"Vande_Mataram"},
+{y:1905,n:"Banaras 1905 — Gokhale",la:25.32,lo:83.01,c:"ses",p:"Banaras",f:["President: Gopal Krishna Gokhale (Gandhi's 'political guru')","Endorses Swadeshi–Boycott for Bengal (partition year)","Moderate–Extremist strain already visible"],w:"Gokhale + Swadeshi endorsement + partition year — three-in-one MCQ.",L:"Gopal_Krishna_Gokhale"},
+{y:1906,n:"Calcutta 1906 — 'Swaraj'",la:22.57,lo:88.36,c:"ses",p:"Calcutta",f:["President: Dadabhai Naoroji (3rd time)","Word SWARAJ used from the Congress platform for the first time","Resolutions on Swadeshi, Boycott, National Education"],w:"'Who first demanded Swaraj at Congress?' — Naoroji, 1906.",L:"Dadabhai_Naoroji"},
+{y:1907,n:"Surat Split",la:21.17,lo:72.83,c:"ses",p:"Surat, on the Tapti",f:["President: Rash Behari Ghosh; shoes fly, session collapses","Moderates vs Extremists (Lal-Bal-Pal) formally split","Tilak jailed to Mandalay 1908; Congress limps for 9 years"],w:"Surat 1907 = THE split; reunion = Lucknow 1916. Bookend pair.",m:"'Surat mein Split, Lucknow mein Link.'",L:"Surat_Split"},
+{y:1911,n:"Calcutta 1911 — Jana Gana Mana",la:22.57,lo:88.36,c:"ses",p:"Calcutta",f:["President: B.N. Dhar","JANA GANA MANA sung for the first time (Tagore)","Same December: Delhi Durbar annuls Bengal partition"],w:"1911 is a triple-event year: song + Durbar + capital shift.",L:"Jana_Gana_Mana"},
+{y:1916,n:"Lucknow 1916 — Pact & Reunion",la:26.85,lo:80.95,c:"ses",p:"Lucknow",f:["President: A.C. Majumdar","Moderates & Extremists REUNITE (Tilak back from Mandalay)","LUCKNOW PACT: Congress–Muslim League joint scheme; Congress accepts separate electorates","Jinnah the 'ambassador of Hindu-Muslim unity'"],w:"Lucknow Pact terms + 'who called Jinnah ambassador of unity' (Sarojini Naidu).",L:"Lucknow_Pact"},
+{y:1917,n:"Calcutta 1917 — Annie Besant",la:22.57,lo:88.36,c:"ses",p:"Calcutta",f:["FIRST WOMAN president of Congress","Fresh from Home Rule internment; Montagu's August Declaration this year"],w:"First woman (Besant 1917) vs first INDIAN woman (Naidu 1925).",L:"Annie_Besant"},
+{y:1919,n:"Amritsar 1919 Session",la:31.63,lo:74.87,c:"ses",p:"Amritsar",f:["President: Motilal Nehru — months after Jallianwala, in the same city","Congress decides to work the Montford reforms — soon overtaken by NCM"],w:"Post-massacre session in Amritsar itself: a poignant location fact.",L:"Motilal_Nehru"},
+{y:1920,n:"Calcutta Special — NCM Adopted",la:22.57,lo:88.36,c:"ses",p:"Calcutta (Sept, special)",f:["President: Lala Lajpat Rai","Gandhi's Non-Cooperation resolution passed — over C.R. Das's opposition"],w:"Special (Sept, Calcutta) ADOPTS; annual (Dec, Nagpur) RATIFIES.",m:"'Calcutta commits, Nagpur confirms.'",L:"Non-cooperation_movement"},
+{y:1920,n:"Nagpur 1920 — New Congress",la:21.15,lo:79.09,c:"ses",p:"Nagpur (Dec)",f:["President: C. Vijayaraghavachariar","NCM ratified; C.R. Das comes around; Jinnah walks out for good","New constitution: linguistic PCCs, working committee, 4-anna membership — Congress becomes a mass machine"],w:"Nagpur's constitutional overhaul (Gandhi's design) is the analytical favourite.",L:"Indian_National_Congress"},
+{y:1922,n:"Gaya 1922 — Council Entry?",la:24.78,lo:85.00,c:"ses",p:"Gaya, Bihar",f:["President: C.R. Das","Pro-changers (Das, Motilal) vs No-changers (Patel, Prasad, Rajaji)","Defeated pro-changers found the SWARAJ PARTY, Jan 1923"],w:"Gaya → Swaraj Party origin; Das president while advocating council entry.",L:"Swaraj_Party"},
+{y:1923,n:"Delhi Special 1923 — Youngest President",la:28.66,lo:77.23,c:"ses",p:"Delhi (special)",f:["Maulana Abul Kalam Azad — YOUNGEST Congress president (35)","Compromise: Swarajists may contest councils"],w:"'Youngest president?' — Azad, Delhi special session 1923.",L:"Abul_Kalam_Azad"},
+{y:1924,n:"Belgaum 1924 — Gandhi Presides",la:15.85,lo:74.50,c:"ses",p:"Belgaum, Karnataka",f:["The ONLY session Gandhi ever presided over","Focus: khadi, Hindu-Muslim unity, untouchability"],w:"'Which session did Gandhi preside?' — Belgaum 1924. One-liner gold.",m:"'Gandhi went south just once.'",L:"Belgaum"},
+{y:1925,n:"Kanpur 1925 — Sarojini Naidu",la:26.45,lo:80.33,c:"ses",p:"Cawnpore",f:["FIRST INDIAN WOMAN president","The 'Nightingale of India'; later leads Dharasana after Gandhi's arrest"],w:"Besant-1917 / Naidu-1925 distinction, again and again.",L:"Sarojini_Naidu"},
+{y:1927,n:"Madras 1927 — Independence Resolution",la:13.08,lo:80.27,c:"ses",p:"Madras",f:["President: M.A. Ansari","FIRST resolution for complete independence (moved by Jawaharlal)","Decides to boycott the all-white Simon Commission"],w:"First independence resolution = Madras 1927 (Lahore 1929 makes it the creed).",L:"Indian_National_Congress"},
+{y:1928,n:"Calcutta 1928 — Nehru Report",la:22.57,lo:88.36,c:"ses",p:"Calcutta",f:["President: Motilal Nehru — endorses his own Nehru Report (dominion status)","Young Turks (Jawaharlal, Bose) want full independence","One-year ultimatum to Britain: dominion status or we declare independence"],w:"Nehru Report contents (first Indian-drafted constitution, fundamental rights) — heavy repeat topic.",L:"Nehru_Report"},
+{y:1929,n:"Lahore 1929 — PURNA SWARAJ",la:31.55,lo:74.34,c:"ses",p:"On the banks of the Ravi",f:["President: Jawaharlal Nehru (father hands over to son)","Purna Swaraj declared the goal; tricolour hoisted at midnight, 31 Dec 1929","26 January 1930 fixed as first Independence Day — why our Republic Day is 26 Jan"],w:"The most-asked session of all. Ravi riverbank, midnight flag, 26 Jan link.",m:"'Lahore: Left the Empire, at least on paper.'",L:"Purna_Swaraj"},
+{y:1931,n:"Karachi 1931 — Rights & Bread",la:24.86,lo:67.01,c:"ses",p:"Karachi",f:["President: Vallabhbhai Patel","Resolution on FUNDAMENTAL RIGHTS & National Economic Programme (drafted largely by Jawaharlal)","Endorses Gandhi-Irwin Pact; held days after Bhagat Singh's execution — black-flag protests"],w:"'Which session passed fundamental-rights resolution?' — Karachi 1931, Patel.",m:"'Karachi = Kanoon (rights) + Kamai (economics).'",L:"Karachi_session_of_1931"},
+{y:1936,n:"Lucknow 1936 — Socialist Turn",la:26.85,lo:80.95,c:"ses",p:"Lucknow",f:["President: Jawaharlal Nehru","Openly advocates socialism; decides to contest 1937 provincial elections"],w:"Nehru's back-to-back presidencies 1936–37 and the socialism speech.",L:"Jawaharlal_Nehru"},
+{y:1937,n:"Faizpur 1937 — First Village Session",la:21.03,lo:75.85,c:"ses",p:"Faizpur, Khandesh",f:["President: Jawaharlal Nehru (again)","FIRST session held in a VILLAGE — agrarian resolutions"],w:"'First rural/village session?' — Faizpur 1937. One-liner.",L:"Faizpur"},
+{y:1938,n:"Haripura 1938 — Bose & Planning",la:21.12,lo:73.05,c:"ses",p:"Haripura, Gujarat",f:["President: Subhas Chandra Bose (unopposed)","NATIONAL PLANNING COMMITTEE set up (chair: Jawaharlal) — seed of Planning Commission"],w:"Planning-committee origin = Haripura 1938; chairman Nehru.",L:"Subhas_Chandra_Bose"},
+{y:1939,n:"Tripuri 1939 — Bose vs Gandhi",la:23.16,lo:79.87,c:"ses",p:"Tripuri, near Jabalpur",f:["Bose RE-ELECTED defeating Gandhi's candidate Pattabhi Sitaramayya","Gandhi: 'Pattabhi's defeat is my defeat'","Pant resolution corners Bose → resigns → founds FORWARD BLOC (May 1939); Rajendra Prasad completes the term"],w:"The Tripuri crisis chain (election → resolution → resignation → Forward Bloc) is a guaranteed sequence question.",m:"'Tripuri: Bose wins the vote, loses the party.'",L:"Tripuri_Session_1939"},
+{y:1940,n:"Ramgarh 1940 — Azad's Long Watch",la:23.63,lo:85.52,c:"ses",p:"Ramgarh, Bihar (now Jharkhand)",f:["President: Maulana Abul Kalam Azad","Stays president till 1946 (war years, no elections) — LONGEST-serving","Civil disobedience 'at a time of our choosing'"],w:"'Longest-serving president?' Azad 1940–46, elected at Ramgarh.",L:"Abul_Kalam_Azad"},
+{y:1946,n:"Meerut 1946 — Kripalani",la:28.98,lo:77.71,c:"ses",p:"Meerut",f:["President: J.B. Kripalani — in the chair on 15 Aug 1947","Nehru had headed the interim government after Azad stepped aside"],w:"'Congress president at independence?' — Kripalani (not Nehru). Trap.",m:"'Freedom came on Kripalani's watch.'",L:"J._B._Kripalani"},
+/* --- Raj policy & acts --- */
+{y:1905,n:"Partition of Bengal",la:23.72,lo:90.41,c:"act",p:"Announced by Curzon; new capital Dacca",f:["Effective 16 Oct 1905 — 'to weaken Bengal, the nerve-centre'","Rakhi day, Amar Sonar Bangla, lamps out in Calcutta","Ignites Swadeshi & Boycott; annulled 1911"],w:"Curzon + 16 Oct 1905 + annulment 1911: the era's spine.",m:"'Curzon cuts, Hardinge heals (1911).'",L:"Partition_of_Bengal_(1905)"},
+{y:1906,n:"Muslim League Founded",la:23.72,lo:90.41,c:"end",p:"Dacca",f:["30 Dec 1906, at Nawab Salimullah's initiative (Aga Khan first president)","Simla Deputation (Oct 1906) had just won Minto's nod for separate electorates"],w:"Dacca-1906-Salimullah triplet; Simla Deputation precedes it.",L:"All-India_Muslim_League"},
+{y:1909,n:"Morley-Minto Reforms",la:22.57,lo:88.36,c:"act",p:"Calcutta (seat of Govt)",f:["Indian Councils Act 1909","SEPARATE ELECTORATES for Muslims — 'the poison seed'","Satyendra Sinha first Indian in Viceroy's Executive Council"],w:"Which act introduced communal electorates? 1909. Cornerstone MCQ.",L:"Indian_Councils_Act_1909"},
+{y:1911,n:"Delhi Durbar — Capital Shifts",la:28.66,lo:77.23,c:"act",p:"Delhi",f:["George V announces: Bengal partition ANNULLED","Capital moves Calcutta → Delhi (1912)","Bihar & Orissa carved out as new province"],w:"1911's three announcements are a classic multi-select.",L:"Delhi_Durbar"},
+{y:1919,n:"Rowlatt Act — 'Black Act'",la:28.64,lo:77.20,c:"act",p:"Imperial Legislative Council, Delhi",f:["Detention without trial — 'na vakil, na daleel, na appeal'","Every Indian member of the Council opposed; Jinnah resigns","Gandhi's first ALL-INDIA satyagraha called against it"],w:"Rowlatt → Satyagraha → Jallianwala: the 1919 causal chain.",L:"Rowlatt_Act"},
+{y:1919,n:"Govt of India Act 1919",la:28.62,lo:77.25,c:"act",p:"Montagu–Chelmsford Reforms",f:["DYARCHY in provinces: reserved vs transferred subjects","Bicameral centre; communal electorates extended","August 1917 Montagu Declaration was its promise"],w:"Dyarchy definition + which act = 1919. Polity-history crossover MCQ.",L:"Government_of_India_Act_1919"},
+{y:1927,n:"Simon Commission Lands",la:18.92,lo:72.83,c:"act",p:"Bombay (arrives Feb 1928)",f:["Appointed Nov 1927 — all-white, no Indian member","'Simon Go Back' greets it everywhere","Lahore lathi-charge: Lala Lajpat Rai fatally injured (Nov 1928) → avenged by Bhagat Singh (Saunders)"],w:"Why boycotted (no Indian) + the Lajpat Rai → Saunders chain.",L:"Simon_Commission"},
+{y:1932,n:"Communal Award & Poona Pact",la:18.55,lo:73.88,c:"act",p:"Yerwada Jail, Poona",f:["MacDonald's Award: separate electorates for Depressed Classes","Gandhi's fast unto death in Yerwada","POONA PACT (Sept 1932): Gandhi–Ambedkar — joint electorates, reserved seats (147, up from 71)"],w:"Poona Pact parties, venue, and what replaced separate electorates.",m:"'Award divides, Poona reserves.'",L:"Poona_Pact"},
+{y:1935,n:"Govt of India Act 1935",la:28.68,lo:77.18,c:"act",p:"New Delhi",f:["Provincial AUTONOMY (dyarchy abolished in provinces)","All-India Federation proposed (never realised); dyarchy at centre","Burma separated; RBI (1935) & Federal Court (1937) born","1937 elections: Congress ministries in 8 provinces (resign Oct-Nov 1939)"],w:"Longest act, backbone of the 1950 Constitution — features list is heavily mined.",L:"Government_of_India_Act_1935"},
+{y:1942,n:"Cripps Mission Fails",la:28.61,lo:77.21,c:"act",p:"New Delhi",f:["Offer: dominion status AFTER the war + provinces may opt out","Gandhi: 'a post-dated cheque' (on a crashing bank)","Failure opens the road to Quit India"],w:"Cripps' terms and Gandhi's phrase: perennial one-liner.",L:"Cripps_Mission"},
+{y:1946,n:"Cabinet Mission",la:28.63,lo:77.19,c:"act",p:"New Delhi",f:["Pethick-Lawrence, Cripps, Alexander — May 1946 plan","Three-tier federation, GROUPING of provinces; rejects Pakistan","Constituent Assembly elected under it; interim govt (Sept 1946, Nehru)"],w:"Grouping clauses & why League/Congress fell out — analytical favourite.",L:"1946_Cabinet_Mission_to_India"},
+{y:1947,n:"Mountbatten Plan → Freedom",la:28.66,lo:77.21,c:"act",p:"New Delhi",f:["3 June 1947 Plan: partition + early transfer of power","Indian Independence Act, 18 July 1947","15 Aug 1947 — 'Tryst with Destiny'; Radcliffe Line announced 17 Aug"],w:"Dates ladder: 3 June → 18 July → 15 Aug → 17 Aug.",m:"'June decides, July legislates, August liberates.'",L:"Indian_Independence_Act_1947"},
+/* --- Revolutionary --- */
+{y:1897,n:"Chapekar Brothers",la:18.53,lo:73.85,c:"rev",p:"Poona",f:["Damodar & Balkrishna Chapekar shoot plague officer Rand, 22 June 1897","First political assassination of modern era","Tilak jailed for 'sedition' the same year"],w:"'First revolutionary act?' — Chapekars, Poona, 1897.",L:"Chapekar_brothers"},
+{y:1908,n:"Muzaffarpur & Alipore",la:26.12,lo:85.39,c:"rev",p:"Muzaffarpur, Bihar",f:["Khudiram Bose & Prafulla Chaki bomb Kennedy carriage (target: Kingsford)","Khudiram hanged at 18 — martyr-icon of Bengal","Alipore Conspiracy Case: Aurobindo (defended by C.R. Das) acquitted"],w:"Khudiram's age + Alipore case defence lawyer — both asked.",L:"Khudiram_Bose"},
+{y:1912,n:"Hardinge Bomb, Delhi",la:28.66,lo:77.23,c:"rev",p:"Chandni Chowk, Delhi",f:["Rash Behari Bose & Basanta Biswas bomb the Viceroy's procession","Hardinge wounded during the capital-inauguration ride","Rash Behari escapes to Japan — later hands INA to Subhas Bose"],w:"Rash Behari's arc Delhi-1912 → Ghadar-1915 → INA is a thread question.",L:"Delhi_conspiracy_case"},
+{y:1914,n:"Komagata Maru",la:22.47,lo:88.18,c:"rev",p:"Budge Budge, near Calcutta",f:["Ship of Punjabi migrants turned back from Canada","Police firing on return, 19 die — Sept 1914","Fuels the GHADAR party's 1915 rising plan (foiled; Kartar Singh Sarabha hanged)"],w:"Komagata Maru + Ghadar (San Francisco, 1913, Lala Har Dayal) pairing.",L:"Komagata_Maru_incident"},
+{y:1925,n:"Kakori Train Action",la:26.87,lo:80.78,c:"rev",p:"Kakori, near Lucknow",f:["HRA robs the 8-Down train's government cash, 9 Aug 1925","Ram Prasad Bismil, Ashfaqulla Khan, Roshan Singh, Rajendra Lahiri hanged","HRA reborn 1928 as HSRA (the S = Socialist, at Bhagat Singh's urging)"],w:"Kakori martyrs' names + HRA→HSRA rename: high-frequency.",m:"'Bismil-Ashfaq: Hindu-Muslim, one rope each — remember them together.'",L:"Kakori_conspiracy"},
+{y:1929,n:"Assembly Bomb — 'Deaf Shall Hear'",la:28.62,lo:77.24,c:"rev",p:"Central Assembly, Delhi",f:["Bhagat Singh & Batukeshwar Dutt, 8 April 1929 — harmless bombs + leaflets","'It takes a loud voice to make the deaf hear'","Saunders case → Bhagat Singh, Rajguru, Sukhdev hanged Lahore, 23 March 1931 (Shaheed Diwas)"],w:"23 March 1931 and the Karachi-session timing collision — favourite juxtaposition.",L:"Bhagat_Singh"},
+{y:1930,n:"Chittagong Armoury Raid",la:22.34,lo:91.83,c:"rev",p:"Chittagong, Bengal",f:["Surya Sen ('Master-da') & the Indian Republican Army, 18 April 1930","Teen revolutionaries incl. Pritilata Waddedar, Kalpana Datta","Sen betrayed, hanged 1934"],w:"Surya Sen + women revolutionaries of Bengal: modern papers love this.",L:"Chittagong_armoury_raid"},
+{y:1944,n:"INA at India's Gates",la:24.50,lo:93.77,c:"rev",p:"Moirang, Manipur",f:["INA flag raised on Indian soil at Moirang, 14 April 1944","Bose's Azad Hind Govt (Singapore, Oct 1943); Andamans renamed Shaheed & Swaraj","Imphal-Kohima campaign fails with Japan's retreat"],w:"INA chronology (Mohan Singh 1942 → Bose 1943 → Moirang 1944) is a sequence staple.",L:"Indian_National_Army"},
+/* --- Gandhian --- */
+{y:1915,n:"Gandhi Returns · Sabarmati",la:23.06,lo:72.58,c:"gnd",p:"Ahmedabad",f:["Lands Bombay 9 Jan 1915 (now Pravasi Bharatiya Divas)","Sabarmati Ashram 1917; spends a year touring India first (Gokhale's advice)","1918 Ahmedabad mill strike — first HUNGER STRIKE weapon"],w:"Gandhi's first three struggles (Champaran-Ahmedabad-Kheda) and which weapon each debuted.",m:"'CAK: Champaran=Satyagraha, Ahmedabad=Hunger strike, Kheda=Non-cooperation.'",L:"Sabarmati_Ashram"},
+{y:1917,n:"Champaran Satyagraha",la:26.65,lo:84.92,c:"gnd",p:"Champaran, Bihar",f:["FIRST civil disobedience in India — for tinkathia indigo peasants","Raj Kumar Shukla brought Gandhi here","Rajendra Prasad, J.B. Kripalani join him"],w:"'Gandhi's first satyagraha in India?' — Champaran 1917. Bedrock.",L:"Champaran_Satyagraha"},
+{y:1918,n:"Kheda Satyagraha",la:22.75,lo:72.68,c:"gnd",p:"Kheda, Gujarat",f:["Crop failure, revenue still demanded — peasants refuse to pay","Vallabhbhai Patel emerges as Gandhi's lieutenant","First NON-COOPERATION-style struggle"],w:"Kheda = Patel's debut; pairs with Bardoli 1928 ('Sardar' title).",L:"Kheda_Satyagraha"},
+{y:1919,n:"Jallianwala Bagh Massacre",la:31.62,lo:74.88,c:"war",p:"Amritsar, Baisakhi day",f:["13 April 1919 — Dyer fires 1,650 rounds on a trapped crowd","Protest against Rowlatt arrests (Satyapal & Kitchlew)","Tagore returns knighthood; Hunter Commission whitewash; O'Dwyer shot by Udham Singh (London, 1940)"],w:"Every element here has been asked: date, Dyer vs O'Dwyer, Tagore, Udham Singh.",m:"'Dyer fired, O'Dwyer approved, Udham avenged.'",L:"Jallianwala_Bagh_massacre"},
+{y:1920,n:"Non-Cooperation + Khilafat",la:28.64,lo:77.23,c:"gnd",p:"launched nationwide, Aug 1920",f:["First MASS movement; merged with Khilafat (Ali brothers)","Boycott: titles, courts, schools, foreign cloth; Tilak dies 1 Aug 1920, day of launch","'Swaraj in one year' promise"],w:"NCM programme list & Khilafat linkage — compulsory territory.",L:"Non-cooperation_movement"},
+{y:1922,n:"Chauri Chaura",la:27.10,lo:83.60,c:"gnd",p:"Gorakhpur dist., U.P.",f:["5 Feb 1922 — mob burns 22 policemen in the thana","Gandhi HALTS Non-Cooperation (Bardoli resolution, 12 Feb)","Nehru, Bose dismayed; Gandhi jailed 6 years (Great Trial: 'judge, resign or give me the highest penalty')"],w:"'Why was NCM withdrawn' — the single most-asked Gandhian-era question.",m:"'22 policemen, 1922 — the movement died where they did.'",L:"Chauri_Chaura_incident"},
+{y:1924,n:"Vaikom Satyagraha",la:9.75,lo:76.39,c:"gnd",p:"Vaikom, Travancore",f:["Temple-road entry for avarnas — K.P. Kesava Menon, T.K. Madhavan","Periyar joins ('Vaikom Veerar'); Gandhi negotiates","Prelude to Temple Entry Proclamation 1936"],w:"South-Indian satyagrahas are the papers' fresh hunting ground.",L:"Vaikom_Satyagraha"},
+{y:1928,n:"Bardoli — 'Sardar' Is Born",la:21.12,lo:73.11,c:"gnd",p:"Bardoli, Gujarat",f:["No-revenue campaign against 22% enhancement","Patel's flawless organisation wins rollback","Women of Bardoli confer the title SARDAR"],w:"'Who gave Patel the title Sardar?' — the women/peasants of Bardoli.",L:"Bardoli_Satyagraha"},
+{y:1930,n:"DANDI MARCH — Salt Satyagraha",la:20.89,lo:72.79,c:"gnd",p:"Sabarmati → Dandi (241 mi, 24 days)",f:["12 March – 6 April 1930; 78 marchers; salt law broken 6 April","'A pinch of salt shook an empire'; CDM begins","Webb Miller's Dharasana dispatches (May 1930) shame the Raj worldwide; C. Rajagopalachari mirrors it at Vedaranyam"],w:"Dates, marcher count, Vedaranyam parallel, Dharasana — all mined. The green route line on this map is the actual march.",m:"'12-3-30, 78 walkers, 24 days, 6-4 salt.'",L:"Salt_March"},
+{y:1930,n:"Peshawar & the Frontier Gandhi",la:34.01,lo:71.58,c:"gnd",p:"Peshawar, NWFP",f:["Khan Abdul Ghaffar Khan's KHUDAI KHIDMATGARS (Red Shirts)","Garhwal Rifles REFUSE to fire on unarmed crowd (Qissa Khwani Bazaar)","Non-violence takes root in the land of the Pathans"],w:"Garhwal Rifles' refusal & 'Frontier Gandhi' — repeat visitors.",L:"Khan_Abdul_Ghaffar_Khan"},
+{y:1931,n:"Gandhi-Irwin Pact",la:28.61,lo:77.20,c:"gnd",p:"Delhi, 5 March 1931",f:["CDM suspended; prisoners released; salt for personal use allowed","Gandhi to attend 2nd Round Table Conference (the only Congress delegate)","Churchill fumes at the 'half-naked fakir' climbing the Viceroy's steps"],w:"Pact terms + RTC-II linkage; note Karachi session endorses it days later.",L:"Gandhi%E2%80%93Irwin_Pact"},
+{y:1940,n:"Individual Satyagraha",la:20.75,lo:78.60,c:"gnd",p:"Pawnar, C.P.",f:["Anti-war free speech, one satyagrahi at a time","FIRST: Vinoba Bhave; SECOND: Jawaharlal Nehru","Deliberately limited — not to embarrass Britain at war"],w:"'First individual satyagrahi?' Vinoba. Second? Nehru. Straight lift.",L:"Vinoba_Bhave"},
+{y:1942,n:"QUIT INDIA — Do or Die",la:18.96,lo:72.81,c:"gnd",p:"Gowalia Tank Maidan, Bombay",f:["8 Aug 1942, AICC passes the resolution; leaders jailed by dawn","Gandhi: 'DO OR DIE'; Aruna Asaf Ali hoists the flag on 9 Aug","Leaderless risings; PARALLEL GOVERNMENTS: Ballia (Chittu Pandey), Tamluk (Jatiya Sarkar), Satara (Prati Sarkar — Nana Patil)"],w:"Parallel-government matching (Ballia/Tamluk/Satara) is the modern favourite.",m:"'BTS ran their own govts — Ballia, Tamluk, Satara.'",L:"Quit_India_Movement"},
+/* --- Endgame --- */
+{y:1916,n:"Home Rule Leagues",la:18.52,lo:73.86,c:"end",p:"Poona (Tilak) & Adyar (Besant)",f:["Tilak's league (Apr 1916): Maharashtra, Karnataka, C.P., Berar","Besant's league (Sept 1916): rest of India","'Swaraj is my birthright and I shall have it'"],w:"Two leagues, two founders, two territories — matching MCQ 101.",L:"Indian_Home_Rule_movement"},
+{y:1940,n:"Lahore Resolution",la:31.58,lo:74.31,c:"end",p:"Minto Park, Lahore",f:["23 March 1940 — Muslim League demands 'independent states' in Muslim-majority zones","Moved by Fazlul Haq; the word 'Pakistan' not in the text","Jinnah's Two-Nation theory speech"],w:"'Pakistan Resolution' details: date, mover, and the absent word.",L:"Lahore_Resolution"},
+{y:1943,n:"Bengal Famine",la:22.90,lo:87.90,c:"end",p:"Bengal countryside",f:["~3 million dead amid wartime denial policy & hoarding","Churchill's cabinet deflects relief","Radicalises Bengal politics for good"],w:"Appears in cause-effect questions on wartime India.",L:"Bengal_famine_of_1943"},
+{y:1945,n:"INA Trials at Red Fort",la:28.656,lo:77.241,c:"end",p:"Red Fort, Delhi",f:["Shah Nawaz Khan, Prem Sahgal, G.S. Dhillon — Hindu-Muslim-Sikh trio tried together","Nehru dons the barrister's gown after 25 years","Nationwide fury; sentences remitted — the army's loyalty now in doubt"],w:"The trio's names & why the trials backfired on the Raj.",m:"'One trial, three faiths, one nation.'",L:"INA_trials"},
+{y:1946,n:"RIN Mutiny",la:18.93,lo:72.84,c:"end",p:"HMIS Talwar, Bombay",f:["18–23 Feb 1946; 78 ships, 20,000 ratings","Patel & Jinnah jointly persuade surrender","British realise the armed forces can no longer be trusted — freedom hastened"],w:"'Last nail in the coffin' argument — favourite analytical point.",L:"Royal_Indian_Navy_mutiny"},
+{y:1946,n:"Direct Action Day",la:22.58,lo:88.37,c:"end",p:"Calcutta, 16 Aug 1946",f:["League's call after rejecting Cabinet Mission arithmetic","Great Calcutta Killings — ~4,000 dead in 72 hours","Noakhali follows; Gandhi walks the villages barefoot"],w:"Chronology from Cabinet Mission to Partition runs through this day.",L:"Direct_Action_Day"},
+{y:1947,n:"Independence & Partition",la:28.67,lo:77.22,c:"end",p:"New Delhi, 15 Aug 1947",f:["'Tryst with Destiny' at midnight; Mountbatten first Governor-General","Radcliffe Line published 17 Aug — 10–15 million displaced","Gandhi not in Delhi — in Calcutta, fasting for peace"],w:"'Where was Gandhi on 15 Aug 1947?' — Calcutta. Beautiful, brutal trap.",m:"'The father of the nation skipped its birthday.'",L:"Partition_of_India"}
+];
+/* ================= state ================= */
+let yr=1947, sel=null, playT=null;
+const layOn={ses:true,war:true,gnd:true,rev:true,ref:true,act:true,end:true};
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const S=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+/* spiral offsets for stacked pins */
+const stacks={};
+EV.forEach((e,i)=>{e.i=i;const k=Math.round(e.la*4)+'_'+Math.round(e.lo*4);stacks[k]=stacks[k]||[];stacks[k].push(e)});
+Object.values(stacks).forEach(g=>g.forEach((e,j)=>{const r=j?7.5*Math.sqrt(j):0,a=j*2.4;e.px=X(e.lo)+r*Math.cos(a);e.py=Y(e.la)+r*Math.sin(a)}));
+/* ================= build map ================= */
+const svg=S('svg');
+const path=pts=>pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+svg.appendChild(el('rect',{x:0,y:0,width:W,height:H,fill:'var(--sea)'}));
+svg.appendChild(el('path',{d:path(WASH_W)+'Z',fill:'#EDF1EC',stroke:'#C6D2CD','stroke-dasharray':'4 4','stroke-width':1}));
+svg.appendChild(el('path',{d:path(WASH_E)+'Z',fill:'#EDF1EC',stroke:'#C6D2CD','stroke-dasharray':'4 4','stroke-width':1}));
+svg.appendChild(el('path',{d:path(OUTLINE)+'Z',fill:'var(--land)',stroke:'#A9BCC2','stroke-width':1.5}));
+svg.appendChild(el('path',{d:path(GANGA),fill:'none',stroke:'#BAD3DC','stroke-width':2.2,opacity:.8}));
+svg.appendChild(el('path',{d:path(YAMUNA),fill:'none',stroke:'#BAD3DC','stroke-width':1.6,opacity:.8}));
+ANDAMAN.forEach(p=>svg.appendChild(el('ellipse',{cx:X(p[0]),cy:Y(p[1]),rx:3,ry:9,fill:'#DCE6E0',stroke:'#A9BCC2','stroke-width':.8})));
+[['ARABIAN SEA',70.2,14.5,17],['BAY OF BENGAL',86.5,14.5,17],['I N D I A',79,23.2,34]].forEach(w=>{
+  const t=el('text',{x:X(w[1]),y:Y(w[2]),class:'wm','font-size':w[3]});t.textContent=w[0];svg.appendChild(t)});
+CITIES.forEach(c=>{const t=el('text',{x:X(c[1]),y:Y(c[2])-9,class:'citylab'});t.textContent=c[0];svg.appendChild(t);
+  svg.appendChild(el('circle',{cx:X(c[1]),cy:Y(c[2]),r:1.6,fill:'#8A99A6'}))});
+/* Dandi route */
+const dandiP=el('path',{d:path(DANDI),fill:'none',stroke:'var(--gnd)','stroke-width':2.4,'stroke-dasharray':'6 5','stroke-linecap':'round',opacity:0});
+svg.appendChild(dandiP);
+const dandiL=el('text',{x:X(72.4),y:Y(21.7),'font-size':'9.5',fill:'var(--gnd)','font-weight':'700','text-anchor':'end'});
+dandiL.textContent='Dandi March 1930 →';dandiL.setAttribute('opacity',0);svg.appendChild(dandiL);
+/* caravan */
+const sesEv=EV.filter(e=>e.c==='ses');
+const caravanPath=el('path',{fill:'none',stroke:'var(--ses)','stroke-width':1.3,'stroke-dasharray':'2 4',opacity:.5});
+svg.appendChild(caravanPath);
+const caravan=el('circle',{r:6,fill:'var(--ses)',stroke:'#fff','stroke-width':2,opacity:0});
+/* pins */
+const gp=el('g',{});svg.appendChild(gp);svg.appendChild(caravan);
+function shape(e,col){const s=CATS[e.c].sh,x=e.px,y=e.py,r=6;
+ if(s==='d')return el('path',{d:`M${x} ${y-r-1}L${x+r} ${y}L${x} ${y+r+1}L${x-r} ${y}Z`,fill:col});
+ if(s==='t')return el('path',{d:`M${x} ${y-r-1}L${x+r} ${y+r-1}L${x-r} ${y+r-1}Z`,fill:col});
+ if(s==='s')return el('rect',{x:x-r+1,y:y-r+1,width:2*r-2,height:2*r-2,rx:1.5,fill:col});
+ return el('circle',{cx:x,cy:y,r:r,fill:col})}
+const pinEls=EV.map(e=>{const p=shape(e,CATS[e.c].hex);p.classList.add('pin');p.dataset.i=e.i;gp.appendChild(p);return p});
+const selLab=el('text',{class:'pinlab',opacity:0});gp.appendChild(selLab);
+/* ================= pan/zoom ================= */
+let vb={x:0,y:0,w:W,h:H};
+const setVB=()=>svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+function zoom(f,cx,cy){const nw=Math.min(W*1.4,Math.max(90,vb.w*f));const k=nw/vb.w;
+ vb.x=cx-(cx-vb.x)*k;vb.y=cy-(cy-vb.y)*k;vb.w=nw;vb.h=nw*H/W;setVB()}
+svg.addEventListener('wheel',e=>{e.preventDefault();const pt=cursor(e);zoom(e.deltaY>0?1.15:.87,pt.x,pt.y)},{passive:false});
+let drag=null;
+svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y};svg.setPointerCapture(e.pointerId)});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const r=svg.getBoundingClientRect(),k=vb.w/r.width;
+ vb.x=drag.vx-(e.clientX-drag.x)*k;vb.y=drag.vy-(e.clientY-drag.y)*k;setVB()});
+svg.addEventListener('pointerup',()=>drag=null);
+function cursor(e){const r=svg.getBoundingClientRect();return{x:vb.x+(e.clientX-r.left)/r.width*vb.w,y:vb.y+(e.clientY-r.top)/r.height*vb.h}}
+S('zi').onclick=()=>zoom(.75,vb.x+vb.w/2,vb.y+vb.h/2);
+S('zo').onclick=()=>zoom(1.33,vb.x+vb.w/2,vb.y+vb.h/2);
+S('zr').onclick=()=>{vb={x:0,y:0,w:W,h:H};setVB()};
+setVB();
+/* ================= tooltip / select ================= */
+const tip=S('tip');
+gp.addEventListener('pointermove',e=>{const t=e.target.closest('.pin');if(!t){tip.style.opacity=0;return}
+ const ev=EV[+t.dataset.i];const r=S('mapwrap').getBoundingClientRect();
+ tip.innerHTML=S('recall').checked?`<b>${ev.y}</b> · ${ev.p} — ?`:`<b>${ev.y}</b> ${ev.n}`;
+ tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top-8)+'px';tip.style.opacity=1});
+gp.addEventListener('pointerleave',()=>tip.style.opacity=0);
+gp.addEventListener('click',e=>{const t=e.target.closest('.pin');if(t)select(+t.dataset.i)});
+function select(i){sel=i;const ev=EV[i];
+ pinEls.forEach(p=>p.classList.toggle('sel',+p.dataset.i===i));
+ selLab.textContent=ev.n;selLab.setAttribute('x',ev.px);selLab.setAttribute('y',ev.py-11);selLab.setAttribute('opacity',1);
+ renderCard(ev)}
+/* ================= story panel ================= */
+const story=S('story');
+function renderCard(ev){const cat=CATS[ev.c];
+ if(S('recall').checked&&!ev._shown){
+  story.innerHTML=`<div class="eyebrow" style="color:${cat.hex}">Recall · ${cat.n}</div>
+   <h2>${ev.y} · ${ev.p}</h2><p class="why">Something happened here in <b>${ev.y}</b>. Say it aloud — the name, the people, why it matters — then reveal.</p>
+   <button id="reveal">Reveal answer</button>`;
+  S('reveal').onclick=()=>{ev._shown=true;renderCard(ev);setTimeout(()=>ev._shown=false,50)};return}
+ story.innerHTML=`<div class="eyebrow" style="color:${cat.hex}">${cat.n} · ${ev.y}</div>
+  <h2>${ev.n}</h2><div class="place">${ev.p}</div>
+  <div class="caps"><b>Exam capsule</b><ul>${ev.f.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <p class="why"><b>Why CDS asks:</b> ${ev.w||''}</p>
+  ${ev.m?`<div class="mnem"><b>Memory hook</b>${ev.m}</div>`:''}
+  ${ev.L?`<a class="wl" target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/${ev.L}">Read more on Wikipedia ↗</a>`:''}`}
+function homeCard(){story.innerHTML=`<div class="eyebrow" style="color:var(--ses)">How to study with this atlas</div>
+ <h2>Put the syllabus on the land</h2>
+ <p class="why">1 · Drag the <b>timeline</b> (or press ▶) and watch 190 years ignite across India.<br>
+ 2 · Click any pin for its <b>exam capsule</b> — the exact facts CDS recycles.<br>
+ 3 · Follow the <b>blue caravan</b> — it tours all 28 Congress sessions in order, forever.<br>
+ 4 · When it feels familiar, switch on <b>Recall mode</b> and quiz yourself pin by pin.</p>
+ <h3>The "Firsts" table — learn cold</h3>
+ <table class="firsts">
+ <tr><td>First session</td><td><b>Bombay 1885</b>, W.C. Bonnerjee, 72 delegates</td></tr>
+ <tr><td>First Muslim president</td><td>Badruddin Tyabji, Madras <b>1887</b></td></tr>
+ <tr><td>First English president</td><td>George Yule, Allahabad <b>1888</b></td></tr>
+ <tr><td>Vande Mataram sung</td><td>Calcutta <b>1896</b></td></tr>
+ <tr><td>Jana Gana Mana sung</td><td>Calcutta <b>1911</b></td></tr>
+ <tr><td>First woman president</td><td>Annie Besant, Calcutta <b>1917</b></td></tr>
+ <tr><td>First Indian woman</td><td>Sarojini Naidu, Kanpur <b>1925</b></td></tr>
+ <tr><td>Gandhi's only session</td><td>Belgaum <b>1924</b></td></tr>
+ <tr><td>Youngest president</td><td>Maulana Azad, Delhi <b>1923</b> (special)</td></tr>
+ <tr><td>First village session</td><td>Faizpur <b>1937</b></td></tr>
+ <tr><td>Purna Swaraj</td><td>Lahore <b>1929</b> → 26 Jan 1930</td></tr>
+ <tr><td>Fundamental Rights res.</td><td>Karachi <b>1931</b>, Patel</td></tr>
+ <tr><td>President at freedom</td><td>J.B. Kripalani, Meerut <b>1946</b></td></tr></table>`}
+homeCard();
+/* ================= layers & eras UI ================= */
+const laysBox=S('lays');
+Object.entries(CATS).forEach(([k,c])=>{const l=document.createElement('label');l.className='lay';
+ l.innerHTML=`<input type="checkbox" checked data-k="${k}"><span class="dot d-${k}" style="background:${c.hex}"></span>${c.n}`;
+ l.querySelector('input').onchange=e=>{layOn[k]=e.target.checked;update()};laysBox.appendChild(l)});
+const erasBox=S('eras');
+ERAS.forEach((e,i)=>{const b=document.createElement('button');b.className='era';b.dataset.i=i;
+ b.innerHTML=`<b>${e.a}–${e.b} · ${e.n}</b><span>${e.d}</span>`;
+ b.onclick=()=>{setYear(e.b);};erasBox.appendChild(b)});
+/* timeline bands + ticks */
+const bands=S('bands');
+ERAS.forEach(e=>{const d=document.createElement('div');d.style.width=((e.b-e.a)/(1947-1757)*100)+'%';d.style.background=e.c;bands.appendChild(d)});
+[1757,1800,1857,1885,1905,1919,1935,1947].forEach(t=>{const s=document.createElement('span');s.textContent=t;
+ s.style.left=((t-1757)/(1947-1757)*100)+'%';if(t===1757)s.style.transform='none';if(t===1947)s.style.transform='translateX(-100%)';
+ S('ticks').appendChild(s)});
+/* ================= year engine ================= */
+function setYear(v){yr=v;S('yr').value=v;update()}
+S('yr').addEventListener('input',e=>{yr=+e.target.value;update()});
+S('play').onclick=()=>{if(playT){clearInterval(playT);playT=null;S('play').textContent='▶';return}
+ if(yr>=1947)yr=1757;S('play').textContent='❚❚';
+ playT=setInterval(()=>{yr=Math.min(1947,yr+1);S('yr').value=yr;update();
+  if(yr>=1947){clearInterval(playT);playT=null;S('play').textContent='▶'}},RM?450:230)};
+S('recall').onchange=update;S('caravanT').onchange=update;
+function update(){
+ S('yearBig').textContent=yr;
+ const era=ERAS.find(e=>yr>=e.a&&yr<=e.b)||ERAS[ERAS.length-1];
+ S('eraPill').textContent=era.n;
+ document.querySelectorAll('.era').forEach((b,i)=>b.classList.toggle('on',ERAS[i]===era));
+ const recall=S('recall').checked;
+ EV.forEach((e,i)=>{const p=pinEls[i];
+  const vis=layOn[e.c];p.style.display=vis?'':'none';
+  p.classList.toggle('future',e.y>yr);
+  p.classList.toggle('now',Math.abs(e.y-yr)<=1&&e.y<=yr)});
+ if(sel!=null&&(EV[sel].y>yr||!layOn[EV[sel].c])){sel=null;selLab.setAttribute('opacity',0);pinEls.forEach(p=>p.classList.remove('sel'));homeCard()}
+ selLab.setAttribute('opacity',recall?0:(sel!=null?1:0));
+ /* dandi route visible from 1930 */
+ const dOn=yr>=1930&&layOn.gnd;dandiP.setAttribute('opacity',dOn?1:0);dandiL.setAttribute('opacity',dOn?1:0);
+ /* caravan path up to current year */
+ const pts=sesEv.filter(e=>e.y<=yr&&layOn.ses).map(e=>[e.px,e.py]);
+ caravanPath.setAttribute('d',pts.length>1?pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(''):'');
+ caravanPath.setAttribute('opacity',S('caravanT').checked&&pts.length>1?.5:0);
+ caravanOn=S('caravanT').checked&&pts.length>1&&layOn.ses;
+ caravanPts=pts;
+ if(!caravanOn)caravan.setAttribute('opacity',0)}
+/* caravan animation — pure function of the wall clock */
+let caravanOn=false,caravanPts=[];
+function cumlen(pts){let L=[0];for(let i=1;i<pts.length;i++){const dx=pts[i][0]-pts[i-1][0],dy=pts[i][1]-pts[i-1][1];L.push(L[i-1]+Math.hypot(dx,dy))}return L}
+function tick(){if(caravanOn&&caravanPts.length>1){const cl=cumlen(caravanPts),T=cl[cl.length-1];
+  const t=(Date.now()/1000*22)%(2*T),s=t>T?2*T-t:t;
+  let i=1;while(i<cl.length-1&&cl[i]<s)i++;
+  const f=(s-cl[i-1])/Math.max(.001,cl[i]-cl[i-1]);
+  const x=caravanPts[i-1][0]+(caravanPts[i][0]-caravanPts[i-1][0])*f;
+  const y=caravanPts[i-1][1]+(caravanPts[i][1]-caravanPts[i-1][1])*f;
+  caravan.setAttribute('cx',x);caravan.setAttribute('cy',y);caravan.setAttribute('opacity',.95)}
+ else caravan.setAttribute('opacity',0)}
+if(RM)setInterval(tick,2000);else(function loop(){tick();requestAnimationFrame(loop)})();
+update();
+</script>
